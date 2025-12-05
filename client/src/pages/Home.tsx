@@ -98,15 +98,21 @@ export default function Home() {
               </div>
             </motion.div>
             
-            {/* Right content - 3D Avatar */}
+            {/* Right content - Model Image with 3D Effect */}
             <motion.div
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.8, delay: 0.2 }}
               className="relative h-[500px] lg:h-[600px]"
             >
-              <div className="absolute inset-0 bg-gradient-to-br from-rose-100/50 to-amber-100/50 dark:from-rose-900/20 dark:to-amber-900/20 rounded-3xl" />
-              <Avatar3D speaking={false} emotion="happy" />
+              <div className="absolute inset-0 bg-gradient-to-br from-rose-100/50 to-amber-100/50 dark:from-rose-900/20 dark:to-amber-900/20 rounded-3xl overflow-hidden">
+                <img 
+                  src="/images/grok_image_xx259s5.jpg" 
+                  alt="NURTEN 2026 Model" 
+                  className="w-full h-full object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
+              </div>
               
               {/* Floating badge */}
               <motion.div

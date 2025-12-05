@@ -1,8 +1,8 @@
-import { useRef, useMemo, useState, useEffect } from 'react';
+import { useRef, useEffect, useMemo, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { Environment, Float, Sparkles } from '@react-three/drei';
 import * as THREE from 'three';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 
 // Viseme mapping for lip sync (12 visemes)
 const visemeMap: Record<string, number[]> = {
@@ -20,6 +20,40 @@ const visemeMap: Record<string, number[]> = {
   'L': [0.3, 0.5, 0.2], // Tongue up
   'neutral': [0.2, 0.3, 0.1], // Resting
 };
+
+// Quantum particle field background
+function QuantumParticleField({ color }: { color: string }) {
+  const particlesRef = useRef<THREE.Points>(null);
+  
+  const particles = useMemo(() => {
+    const positions = new Float32Array(500 * 3);
+    for (let i = 0; i < 500; i++) {
+      positions[i * 3] = (Math.random() - 0.5) * 10;
+      positions[i * 3 + 1] = (Math.random() - 0.5) * 10;
+      positions[i * 3 + 2] = (Math.random() - 0.5) * 10;
+    }
+    return positions;
+  }, []);
+  
+  useFrame((state) => {
+    if (particlesRef.current) {
+      particlesRef.current.rotation.y = state.clock.elapsedTime * 0.02;
+      particlesRef.current.rotation.x = Math.sin(state.clock.elapsedTime * 0.01) * 0.1;
+    }
+  });
+  
+  return (
+    <points ref={particlesRef}>
+      <bufferGeometry>
+        <bufferAttribute
+          attach="attributes-position"
+          args={[particles, 3]}
+        />
+      </bufferGeometry>
+      <pointsMaterial size={0.02} color={color} transparent opacity={0.6} />
+    </points>
+  );
+}
 
 // Quantum-enhanced avatar head with femto-second lip sync
 function QuantumAvatarHead({ 
@@ -248,80 +282,32 @@ function QuantumAvatarHead({
           <capsuleGeometry args={[0.04, 0.12, 8, 16]} />
           <meshStandardMaterial color="#C4756E" roughness={0.5} />
         </mesh>
-        {/* Mouth interior */}
-        <mesh position={[0, 0, -0.02]}>
-          <planeGeometry args={[0.2, 0.15]} />
-          <meshBasicMaterial color="#4A1A1A" />
-        </mesh>
       </group>
       
       {/* Earrings */}
-      <mesh position={[-0.95, -0.1, 0]} scale={0.06}>
+      <mesh position={[-0.95, -0.1, 0]} scale={0.05}>
         <octahedronGeometry args={[1, 0]} />
         <meshPhysicalMaterial 
           color="#d4a5b1"
-          roughness={0.1}
-          metalness={0.8}
+          roughness={0}
+          metalness={0.9}
         />
       </mesh>
-      <mesh position={[0.95, -0.1, 0]} scale={0.06}>
+      <mesh position={[0.95, -0.1, 0]} scale={0.05}>
         <octahedronGeometry args={[1, 0]} />
         <meshPhysicalMaterial 
           color="#d4a5b1"
-          roughness={0.1}
-          metalness={0.8}
+          roughness={0}
+          metalness={0.9}
         />
       </mesh>
       
-      {/* Necklace */}
-      <mesh position={[0, -1.1, 0.3]}>
-        <torusGeometry args={[0.4, 0.02, 16, 100]} />
+      {/* Necklace hint */}
+      <mesh position={[0, -1.1, 0.5]} rotation={[0.3, 0, 0]}>
+        <torusGeometry args={[0.3, 0.02, 16, 32]} />
         <meshStandardMaterial color="#d4a5b1" metalness={0.9} roughness={0.1} />
       </mesh>
-      <mesh position={[0, -1.3, 0.4]} scale={0.1}>
-        <octahedronGeometry args={[1, 2]} />
-        <meshPhysicalMaterial 
-          color="#ffffff"
-          roughness={0}
-          metalness={0.1}
-          transmission={0.9}
-          thickness={0.5}
-        />
-      </mesh>
     </group>
-  );
-}
-
-// Quantum particle field background
-function QuantumField() {
-  const particlesRef = useRef<THREE.Points>(null);
-  
-  const particles = useMemo(() => {
-    const positions = new Float32Array(1000 * 3);
-    for (let i = 0; i < 1000; i++) {
-      positions[i * 3] = (Math.random() - 0.5) * 10;
-      positions[i * 3 + 1] = (Math.random() - 0.5) * 10;
-      positions[i * 3 + 2] = (Math.random() - 0.5) * 10;
-    }
-    return positions;
-  }, []);
-  
-  useFrame((state) => {
-    if (particlesRef.current) {
-      particlesRef.current.rotation.y = state.clock.elapsedTime * 0.05;
-    }
-  });
-  
-  return (
-    <points ref={particlesRef}>
-      <bufferGeometry>
-        <bufferAttribute
-          attach="attributes-position"
-          args={[particles, 3]}
-        />
-      </bufferGeometry>
-      <pointsMaterial size={0.02} color="#d4a5b1" transparent opacity={0.3} />
-    </points>
   );
 }
 
@@ -329,6 +315,8 @@ interface QuantumAvatarProps {
   speaking?: boolean;
   emotion?: string;
   currentViseme?: string;
+  showImage?: boolean;
+  imageUrl?: string;
   className?: string;
 }
 
@@ -336,9 +324,11 @@ export default function QuantumAvatar({
   speaking = false, 
   emotion = 'neutral',
   currentViseme = 'neutral',
-  className = ''
+  showImage = true,
+  imageUrl = '/images/grok_image_t1oe7n.jpg'
 }: QuantumAvatarProps) {
   const [quantumState, setQuantumState] = useState(0);
+  const [imageLoaded, setImageLoaded] = useState(false);
   
   // Simulate quantum state fluctuations
   useEffect(() => {
@@ -348,42 +338,139 @@ export default function QuantumAvatar({
     return () => clearInterval(interval);
   }, []);
   
+  const emotionColors = {
+    neutral: '#B76E79',
+    happy: '#FFD700',
+    thinking: '#87CEEB',
+    excited: '#FF69B4',
+    concerned: '#9370DB'
+  };
+  
+  const glowColor = emotionColors[emotion as keyof typeof emotionColors] || emotionColors.neutral;
+  
   return (
-    <div className={`relative ${className}`}>
-      {/* Quantum status indicator */}
-      <motion.div 
-        className="absolute top-4 left-4 z-10 flex items-center gap-2"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-      >
-        <div className="w-2 h-2 rounded-full bg-[#d4a5b1] animate-pulse" />
-        <span className="text-[10px] text-white/40 uppercase tracking-widest">Quantum Active</span>
-      </motion.div>
+    <div className="relative w-full h-full">
+      {/* Model Image Background */}
+      {showImage && (
+        <AnimatePresence>
+          <motion.div 
+            className="absolute inset-0 z-0"
+            initial={{ opacity: 0, scale: 1.1 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.5 }}
+          >
+            <img 
+              src={imageUrl}
+              alt="NURTEN AI Avatar"
+              className="w-full h-full object-cover"
+              onLoad={() => setImageLoaded(true)}
+            />
+            {/* Gradient overlays */}
+            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-r from-black/40 via-transparent to-transparent" />
+            
+            {/* Quantum glow effect */}
+            <motion.div 
+              className="absolute inset-0 pointer-events-none"
+              animate={{
+                boxShadow: speaking 
+                  ? `inset 0 0 100px ${glowColor}40, 0 0 50px ${glowColor}30`
+                  : `inset 0 0 50px ${glowColor}20, 0 0 20px ${glowColor}10`
+              }}
+              transition={{ duration: 0.3 }}
+            />
+            
+            {/* Sparkle particles */}
+            <div className="absolute inset-0 pointer-events-none overflow-hidden">
+              {[...Array(30)].map((_, i) => (
+                <motion.div
+                  key={i}
+                  className="absolute w-1 h-1 rounded-full"
+                  style={{
+                    left: `${Math.random() * 100}%`,
+                    top: `${Math.random() * 100}%`,
+                    backgroundColor: glowColor,
+                  }}
+                  animate={{
+                    opacity: [0, 1, 0],
+                    scale: [0, 1.5, 0],
+                  }}
+                  transition={{
+                    duration: 2 + Math.random() * 2,
+                    repeat: Infinity,
+                    delay: Math.random() * 3,
+                  }}
+                />
+              ))}
+            </div>
+          </motion.div>
+        </AnimatePresence>
+      )}
       
-      <Canvas camera={{ position: [0, 0, 4], fov: 45 }}>
-        <ambientLight intensity={0.5} />
-        <spotLight position={[5, 5, 5]} angle={0.3} penumbra={1} intensity={1} color="#ffffff" />
-        <pointLight position={[-5, 3, 3]} intensity={0.5} color="#d4a5b1" />
-        
-        <Float speed={1} rotationIntensity={0.1} floatIntensity={0.2}>
-          <QuantumAvatarHead 
-            speaking={speaking} 
-            emotion={emotion}
-            currentViseme={currentViseme}
-            quantumState={quantumState}
+      {/* 3D Avatar Canvas (optional overlay) */}
+      {!showImage && (
+        <Canvas 
+          shadows 
+          camera={{ position: [0, 0, 3.5], fov: 45 }}
+          style={{ background: 'transparent' }}
+        >
+          <ambientLight intensity={0.4} />
+          <spotLight 
+            position={[5, 5, 5]} 
+            angle={0.3} 
+            penumbra={1} 
+            intensity={1} 
+            castShadow 
           />
-        </Float>
-        
-        <QuantumField />
-        <Environment preset="studio" />
-      </Canvas>
+          <pointLight position={[-5, -5, -5]} intensity={0.3} color={glowColor} />
+          
+          <Float speed={2} rotationIntensity={0.2} floatIntensity={0.3}>
+            <QuantumAvatarHead 
+              speaking={speaking}
+              emotion={emotion}
+              currentViseme={currentViseme}
+              quantumState={quantumState}
+            />
+          </Float>
+          
+          <QuantumParticleField color={glowColor} />
+          <Environment preset="studio" />
+        </Canvas>
+      )}
+      
+      {/* Speaking indicator */}
+      {speaking && (
+        <motion.div 
+          className="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-2 px-4 py-2 rounded-full bg-black/50 backdrop-blur-sm border border-white/20"
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+        >
+          <div className="flex gap-1">
+            {[0, 1, 2].map((i) => (
+              <motion.div
+                key={i}
+                className="w-1.5 h-1.5 rounded-full"
+                style={{ backgroundColor: glowColor }}
+                animate={{ scale: [1, 1.5, 1] }}
+                transition={{
+                  duration: 0.5,
+                  repeat: Infinity,
+                  delay: i * 0.15,
+                }}
+              />
+            ))}
+          </div>
+          <span className="text-xs text-white/60">Konuşuyor...</span>
+        </motion.div>
+      )}
       
       {/* Emotion indicator */}
-      <div className="absolute bottom-4 left-4 z-10">
-        <span className="text-xs text-white/30 uppercase tracking-widest">
-          {emotion}
-        </span>
-      </div>
+      <motion.div 
+        className="absolute top-4 right-4 px-3 py-1.5 rounded-full bg-black/50 backdrop-blur-sm border border-white/20"
+        animate={{ borderColor: `${glowColor}50` }}
+      >
+        <span className="text-xs text-white/60 capitalize">{emotion}</span>
+      </motion.div>
     </div>
   );
 }

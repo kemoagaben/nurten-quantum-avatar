@@ -1,10 +1,10 @@
 import { useState, useRef } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useRoute, useLocation } from 'wouter';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { Float, Environment, OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
-import { ArrowLeft, ArrowRight, Heart, ShoppingBag, Eye, RotateCcw, ZoomIn, Sparkles } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Heart, ShoppingBag, Eye, RotateCcw, ZoomIn, Sparkles, Play, Pause } from 'lucide-react';
 import CatalogNavigation from '@/components/catalog/CatalogNavigation';
 import { trpc } from '@/lib/trpc';
 
@@ -83,16 +83,88 @@ function Ring3D({ metalColor = '#d4a5b1', gemColor = '#ffffff' }: { metalColor?:
   );
 }
 
-// Collection mapping
-const collectionMap: Record<string, { id: number; name: string; nameEn: string; color: string; description: string }> = {
-  'ask-ve-sans': { id: 1, name: 'Aşk ve Şans', nameEn: 'Love & Luck', color: '#50C878', description: 'Yeşil kuvars ve zümrüt taşlarıyla şansı ve aşkı simgeler.' },
-  'dogaya-donus': { id: 2, name: 'Doğaya Dönüş', nameEn: 'Return to Nature', color: '#228B22', description: 'Doğanın huzurunu yansıtan organik tasarımlar.' },
-  'tutkunun-rengi': { id: 3, name: 'Tutkunun Rengi', nameEn: 'Color of Passion', color: '#DC143C', description: 'Yakut ve kırmızı taşlarla tutkunun ateşi.' },
-  'gunesin-sicakligi': { id: 4, name: 'Güneşin Sıcaklığı', nameEn: 'Warmth of Sun', color: '#FFD700', description: 'Altın ve sitrin taşlarıyla güneşin enerjisi.' },
-  'suyun-sesi': { id: 5, name: 'Suyun Sesi', nameEn: 'Sound of Water', color: '#00CED1', description: 'Akuamarin ve turkuaz ile suyun sakinliği.' },
-  'zamansiz-ask': { id: 6, name: 'Zamansız Aşk', nameEn: 'Timeless Love', color: '#E6E6FA', description: 'Pırlanta ve beyaz taşlarla sonsuz aşk.' },
-  'hayata-renk-kat': { id: 7, name: 'Hayata Renk Kat', nameEn: 'Add Color to Life', color: '#FF69B4', description: 'Çok renkli taşlarla hayatın canlılığı.' },
-  'sevginin-koruyucu-gucu': { id: 8, name: 'Sevginin Koruyucu Gücü', nameEn: 'Protective Power', color: '#9370DB', description: 'Ametist ve mor taşlarla koruyucu enerji.' },
+// Collection mapping with model images
+const collectionMap: Record<string, { 
+  id: number; 
+  name: string; 
+  nameEn: string; 
+  color: string; 
+  description: string;
+  modelImage: string;
+  jewelryImages: string[];
+}> = {
+  'ask-ve-sans': { 
+    id: 1, 
+    name: 'Aşk ve Şans', 
+    nameEn: 'Love & Luck', 
+    color: '#50C878', 
+    description: 'Yeşil kuvars ve zümrüt taşlarıyla şansı ve aşkı simgeler.',
+    modelImage: '/images/grok_image_phsx5r.jpg',
+    jewelryImages: ['/images/grok_image_xkd3po3.jpg', '/images/grok_image_qceoqt.jpg']
+  },
+  'dogaya-donus': { 
+    id: 2, 
+    name: 'Doğaya Dönüş', 
+    nameEn: 'Return to Nature', 
+    color: '#228B22', 
+    description: 'Doğanın huzurunu yansıtan organik tasarımlar.',
+    modelImage: '/images/grok_image_v6548b.jpg',
+    jewelryImages: ['/images/grok_image_6sr3nw.jpg', '/images/grok_image_xjjyecs.jpg']
+  },
+  'tutkunun-rengi': { 
+    id: 3, 
+    name: 'Tutkunun Rengi', 
+    nameEn: 'Color of Passion', 
+    color: '#DC143C', 
+    description: 'Yakut ve kırmızı taşlarla tutkunun ateşi.',
+    modelImage: '/images/grok_image_xxd2674.jpg',
+    jewelryImages: ['/images/grok_image_do4o8h.jpg', '/images/grok_image_a5ntdl.jpg']
+  },
+  'gunesin-sicakligi': { 
+    id: 4, 
+    name: 'Güneşin Sıcaklığı', 
+    nameEn: 'Warmth of Sun', 
+    color: '#FFD700', 
+    description: 'Altın ve sitrin taşlarıyla güneşin enerjisi.',
+    modelImage: '/images/grok_image_dj28wd.jpg',
+    jewelryImages: ['/images/grok_image_hg3xvv.jpg', '/images/grok_image_xnn8ix2.jpg']
+  },
+  'suyun-sesi': { 
+    id: 5, 
+    name: 'Suyun Sesi', 
+    nameEn: 'Sound of Water', 
+    color: '#00CED1', 
+    description: 'Akuamarin ve turkuaz ile suyun sakinliği.',
+    modelImage: '/images/grok_image_xc5x3um.jpg',
+    jewelryImages: ['/images/grok_image_x5o2g8c.jpg', '/images/grok_image_mdnldf.jpg']
+  },
+  'zamansiz-ask': { 
+    id: 6, 
+    name: 'Zamansız Aşk', 
+    nameEn: 'Timeless Love', 
+    color: '#E6E6FA', 
+    description: 'Pırlanta ve beyaz taşlarla sonsuz aşk.',
+    modelImage: '/images/grok_image_xx61imp.jpg',
+    jewelryImages: ['/images/grok_image_xq7e825-1.jpg', '/images/grok_image_t1oe7n.jpg']
+  },
+  'hayata-renk-kat': { 
+    id: 7, 
+    name: 'Hayata Renk Kat', 
+    nameEn: 'Add Color to Life', 
+    color: '#FF69B4', 
+    description: 'Çok renkli taşlarla hayatın canlılığı.',
+    modelImage: '/images/grok_image_xx259s5.jpg',
+    jewelryImages: ['/images/grok_image_phsx5r.jpg', '/images/grok_image_xkd3po3.jpg']
+  },
+  'sevginin-koruyucu-gucu': { 
+    id: 8, 
+    name: 'Sevginin Koruyucu Gücü', 
+    nameEn: 'Protective Power', 
+    color: '#9370DB', 
+    description: 'Ametist ve mor taşlarla koruyucu enerji.',
+    modelImage: '/images/grok_image_qceoqt.jpg',
+    jewelryImages: ['/images/grok_image_v6548b.jpg', '/images/grok_image_6sr3nw.jpg']
+  },
 };
 
 export default function CatalogSet() {
@@ -102,8 +174,10 @@ export default function CatalogSet() {
   const collection = collectionMap[slug] || collectionMap['ask-ve-sans'];
   
   const [selectedProduct, setSelectedProduct] = useState(0);
-  const [viewMode, setViewMode] = useState<'model' | 'product'>('product');
+  const [viewMode, setViewMode] = useState<'model' | 'product'>('model');
   const [isARMode, setIsARMode] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(true);
+  const [imageLoaded, setImageLoaded] = useState(false);
 
   // Fetch products for this collection
   const { data: products } = trpc.product.byCollection.useQuery({ collectionId: collection.id });
@@ -133,41 +207,87 @@ export default function CatalogSet() {
             }}
           />
           
-          {/* Model placeholder with 3D effect */}
-          <div className="absolute inset-0 flex items-center justify-center">
-            <div className="relative w-[400px] h-[600px] rounded-2xl overflow-hidden">
-              <div 
-                className="absolute inset-0 bg-gradient-to-br from-white/10 to-transparent"
-                style={{ backdropFilter: 'blur(20px)' }}
+          {/* Model Image with Ken Burns Effect */}
+          <AnimatePresence mode="wait">
+            <motion.div 
+              key={slug}
+              className="absolute inset-0"
+              initial={{ scale: 1.1, opacity: 0 }}
+              animate={{ 
+                scale: isPlaying ? [1, 1.05, 1] : 1, 
+                opacity: 1 
+              }}
+              exit={{ opacity: 0 }}
+              transition={{ 
+                scale: { duration: 20, repeat: Infinity, ease: "easeInOut" },
+                opacity: { duration: 0.5 }
+              }}
+            >
+              <img 
+                src={collection.modelImage}
+                alt={collection.name}
+                className="w-full h-full object-cover"
+                onLoad={() => setImageLoaded(true)}
               />
-              <div className="absolute inset-0 flex items-center justify-center">
-                <div className="text-center">
-                  <div className="w-32 h-32 mx-auto rounded-full border border-white/20 flex items-center justify-center mb-6">
-                    <Sparkles className="w-12 h-12 text-white/40" />
-                  </div>
-                  <p className="text-white/40 text-sm">Model Preview</p>
-                  <p className="text-white/20 text-xs mt-2">Coming Soon</p>
-                </div>
+              {/* Gradient overlays */}
+              <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-transparent to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent" />
+              
+              {/* Sparkle effects */}
+              <div className="absolute inset-0 pointer-events-none">
+                {[...Array(20)].map((_, i) => (
+                  <motion.div
+                    key={i}
+                    className="absolute w-1 h-1 bg-white rounded-full"
+                    style={{
+                      left: `${Math.random() * 100}%`,
+                      top: `${Math.random() * 100}%`,
+                    }}
+                    animate={{
+                      opacity: [0, 1, 0],
+                      scale: [0, 1, 0],
+                    }}
+                    transition={{
+                      duration: 2 + Math.random() * 2,
+                      repeat: Infinity,
+                      delay: Math.random() * 3,
+                    }}
+                  />
+                ))}
               </div>
-            </div>
-          </div>
+            </motion.div>
+          </AnimatePresence>
           
           {/* Collection Info */}
-          <div className="absolute bottom-0 left-0 p-12 bg-gradient-to-t from-black to-transparent w-full">
-            <h2 className="text-5xl font-serif mb-4" style={{ color: collection.color }}>
-              {collection.name}
-            </h2>
-            <p className="text-xl text-white/70 max-w-md italic font-light">
-              "{collection.description}"
-            </p>
+          <div className="absolute bottom-0 left-0 p-12 bg-gradient-to-t from-black via-black/80 to-transparent w-full">
+            <motion.div
+              initial={{ y: 30, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              transition={{ delay: 0.5 }}
+            >
+              <h2 className="text-5xl font-serif mb-4" style={{ color: collection.color }}>
+                {collection.name}
+              </h2>
+              <p className="text-xl text-white/70 max-w-md italic font-light">
+                "{collection.description}"
+              </p>
+            </motion.div>
           </div>
+          
+          {/* Play/Pause Button */}
+          <button 
+            onClick={() => setIsPlaying(!isPlaying)}
+            className="absolute top-8 right-8 w-12 h-12 rounded-full border border-white/20 flex items-center justify-center hover:bg-white/10 transition-colors backdrop-blur-sm"
+          >
+            {isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5" />}
+          </button>
           
           {/* View Mode Toggle */}
           <button 
             onClick={() => setViewMode(viewMode === 'model' ? 'product' : 'model')}
             className="absolute top-1/2 left-8 -translate-y-1/2 -rotate-90 origin-left text-xs tracking-[0.3em] uppercase text-white/30 hover:text-[#d4a5b1] transition-colors"
           >
-            {viewMode === 'model' ? 'Product View' : 'Motion Portrait'}
+            MOTION PORTRAIT
           </button>
         </motion.div>
 

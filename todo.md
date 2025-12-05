@@ -76,3 +76,11 @@
 - [x] Kuantum partikel arka planı
 - [x] Home sayfası catalog CTA entegrasyonu
 - [x] App.tsx route güncellemesi
+
+
+## Görsel Entegrasyonu
+- [x] Görselleri public klasörüne ekle
+- [x] Model görsellerini CatalogSet sayfasına ekle
+- [x] Mücevher görsellerini koleksiyonlara ata
+- [x] Ana sayfa hero görselini güncelle
+- [x] Quantum Assistant avatar görselini ekle
