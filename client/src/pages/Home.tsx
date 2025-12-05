@@ -1,15 +1,19 @@
-import { Link } from 'wouter';
+import { useState } from 'react';
+import { Link, useLocation } from 'wouter';
 import { trpc } from '@/lib/trpc';
 import { Button } from '@/components/ui/button';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { CollectionCard } from '@/components/CollectionCard';
 import { Avatar3D } from '@/components/Avatar3D';
+import QuantumChat from '@/components/QuantumChat';
 import { motion } from 'framer-motion';
-import { Diamond, Sparkles, MessageCircle, ArrowRight, Star, Shield, Truck } from 'lucide-react';
+import { Diamond, Sparkles, MessageCircle, ArrowRight, Star, Shield, Truck, Play, Zap, Eye } from 'lucide-react';
 
 export default function Home() {
+  const [, setLocation] = useLocation();
   const { data: collections, isLoading } = trpc.collection.list.useQuery();
+  const [showChat, setShowChat] = useState(false);
   
   // Seed data on first load
   trpc.seed.init.useMutation();
@@ -57,18 +61,24 @@ export default function Home() {
               </p>
               
               <div className="flex flex-wrap gap-4">
-                <Link href="/koleksiyonlar">
-                  <Button size="lg" className="bg-rose-500 hover:bg-rose-600 text-white px-8">
-                    Koleksiyonları Keşfet
-                    <ArrowRight className="ml-2 h-5 w-5" />
-                  </Button>
-                </Link>
-                <Link href="/asistan">
-                  <Button size="lg" variant="outline" className="border-rose-300 text-rose-600 hover:bg-rose-50 dark:border-rose-700 dark:text-rose-400 dark:hover:bg-rose-950/50">
-                    <MessageCircle className="mr-2 h-5 w-5" />
-                    AI Asistan ile Konuş
-                  </Button>
-                </Link>
+                <Button 
+                  size="lg" 
+                  onClick={() => setLocation('/catalog')}
+                  className="bg-rose-500 hover:bg-rose-600 text-white px-8"
+                >
+                  <Diamond className="mr-2 h-5 w-5" />
+                  Dijital Kataloğu Keşfet
+                  <ArrowRight className="ml-2 h-5 w-5" />
+                </Button>
+                <Button 
+                  size="lg" 
+                  variant="outline" 
+                  onClick={() => setShowChat(true)}
+                  className="border-rose-300 text-rose-600 hover:bg-rose-50 dark:border-rose-700 dark:text-rose-400 dark:hover:bg-rose-950/50"
+                >
+                  <MessageCircle className="mr-2 h-5 w-5" />
+                  AI Asistan ile Konuş
+                </Button>
               </div>
               
               {/* Trust badges */}
@@ -115,6 +125,75 @@ export default function Home() {
                   </div>
                 </div>
               </motion.div>
+            </motion.div>
+          </div>
+        </div>
+      </section>
+      
+      {/* Digital Catalog CTA */}
+      <section className="py-16 bg-[#050505] text-white overflow-hidden">
+        <div className="container">
+          <div className="grid lg:grid-cols-2 gap-12 items-center">
+            <motion.div
+              initial={{ opacity: 0, x: -30 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              className="space-y-6"
+            >
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[#d4a5b1]/30 text-[#d4a5b1] text-xs uppercase tracking-widest">
+                <Zap className="w-3 h-3" />
+                Yeni Deneyim
+              </div>
+              <h2 className="text-4xl md:text-5xl font-serif">
+                World's Most Advanced
+                <br />
+                <span className="text-[#d4a5b1]">Digital Diamond Catalog</span>
+              </h2>
+              <p className="text-white/60 text-lg leading-relaxed">
+                Kuantum teknolojisi ile güçlendirilmiş, 3D interaktif mücevher deneyimi. 
+                Her taşı 360° inceleyin, AR ile deneyin, AI asistanımızla sohbet edin.
+              </p>
+              <div className="flex flex-wrap gap-4">
+                <Button 
+                  size="lg" 
+                  onClick={() => setLocation('/catalog')}
+                  className="bg-[#d4a5b1] hover:bg-white text-black"
+                >
+                  <Play className="mr-2 h-5 w-5" />
+                  Kataloğu Başlat
+                </Button>
+                <Button 
+                  size="lg" 
+                  variant="outline" 
+                  onClick={() => setLocation('/quantum-assistant')}
+                  className="border-white/20 text-white hover:bg-white/10"
+                >
+                  <Eye className="mr-2 h-5 w-5" />
+                  Quantum AI
+                </Button>
+              </div>
+            </motion.div>
+            
+            <motion.div
+              initial={{ opacity: 0, x: 30 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              className="relative"
+            >
+              <div className="aspect-video rounded-2xl overflow-hidden border border-white/10 bg-gradient-to-br from-[#1a0b0e] to-[#0a0a0a]">
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <button 
+                    onClick={() => setLocation('/catalog')}
+                    className="w-20 h-20 rounded-full bg-[#d4a5b1]/20 border border-[#d4a5b1]/50 flex items-center justify-center hover:scale-110 transition-transform"
+                  >
+                    <Play className="w-8 h-8 text-[#d4a5b1] ml-1" />
+                  </button>
+                </div>
+                <div className="absolute bottom-4 left-4 right-4 flex justify-between text-xs text-white/40">
+                  <span>3D Interactive Experience</span>
+                  <span>8K • 120fps • WebGPU</span>
+                </div>
+              </div>
             </motion.div>
           </div>
         </div>
@@ -196,12 +275,14 @@ export default function Home() {
                   <span>Sesli ve Yazılı Sohbet</span>
                 </li>
               </ul>
-              <Link href="/asistan">
-                <Button size="lg" className="bg-white text-rose-600 hover:bg-rose-50">
-                  <MessageCircle className="mr-2 h-5 w-5" />
-                  Nurten ile Konuş
-                </Button>
-              </Link>
+              <Button 
+                size="lg" 
+                onClick={() => setShowChat(true)}
+                className="bg-white text-rose-600 hover:bg-rose-50"
+              >
+                <MessageCircle className="mr-2 h-5 w-5" />
+                Nurten ile Konuş
+              </Button>
             </div>
             
             <div className="relative h-[400px] hidden lg:block">
@@ -267,6 +348,14 @@ export default function Home() {
       </section>
       
       <Footer />
+      
+      {/* Floating Chat */}
+      {showChat && (
+        <QuantumChat 
+          context={{ currentPage: 'home' }}
+          onClose={() => setShowChat(false)}
+        />
+      )}
     </div>
   );
 }

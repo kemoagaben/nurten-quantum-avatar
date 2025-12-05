@@ -16,6 +16,15 @@ import OrderDetail from "./pages/OrderDetail";
 import About from "./pages/About";
 import NotFound from "./pages/NotFound";
 
+// Catalog Pages
+import CatalogIntro from "./pages/catalog/CatalogIntro";
+import CatalogPortal from "./pages/catalog/CatalogPortal";
+import CatalogSet from "./pages/catalog/CatalogSet";
+import CustomizationStudio from "./pages/catalog/CustomizationStudio";
+
+// Quantum AI Pages
+import QuantumAssistant from "./pages/QuantumAssistant";
+
 // Admin Pages
 import AdminDashboard from "./pages/admin/Dashboard";
 import AdminOrders from "./pages/admin/AdminOrders";
@@ -32,6 +41,15 @@ function Router() {
       <Route path="/urun/:slug" component={ProductDetail} />
       <Route path="/asistan" component={Assistant} />
       <Route path="/hakkimizda" component={About} />
+      
+      {/* Digital Catalog Routes */}
+      <Route path="/catalog" component={CatalogIntro} />
+      <Route path="/catalog/portal" component={CatalogPortal} />
+      <Route path="/catalog/set/:slug" component={CatalogSet} />
+      <Route path="/catalog/customize" component={CustomizationStudio} />
+      
+      {/* Quantum AI Routes */}
+      <Route path="/quantum-assistant" component={QuantumAssistant} />
       
       {/* Protected Routes */}
       <Route path="/siparis" component={Checkout} />

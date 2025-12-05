@@ -64,6 +64,12 @@ const productRouter = router({
       }
       return product;
     }),
+    
+  byCollection: publicProcedure
+    .input(z.object({ collectionId: z.number() }))
+    .query(async ({ input }) => {
+      return db.getProductsByCollection(input.collectionId);
+    }),
 });
 
 // Cart router
