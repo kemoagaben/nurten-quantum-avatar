@@ -84,3 +84,8 @@
 - [x] Mücevher görsellerini koleksiyonlara ata
 - [x] Ana sayfa hero görselini güncelle
 - [x] Quantum Assistant avatar görselini ekle
+
+
+## GitHub Entegrasyonu
+- [ ] GitHub repo oluştur
+- [ ] Projeyi GitHub'a yükle
