@@ -1,35 +1,60 @@
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import NotFound from "@/pages/NotFound";
 import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
+
+// Pages
 import Home from "./pages/Home";
+import Collections from "./pages/Collections";
+import CollectionDetail from "./pages/CollectionDetail";
+import ProductDetail from "./pages/ProductDetail";
+import Assistant from "./pages/Assistant";
+import Checkout from "./pages/Checkout";
+import Orders from "./pages/Orders";
+import OrderDetail from "./pages/OrderDetail";
+import About from "./pages/About";
+import NotFound from "./pages/NotFound";
+
+// Admin Pages
+import AdminDashboard from "./pages/admin/Dashboard";
+import AdminOrders from "./pages/admin/AdminOrders";
+import AdminProducts from "./pages/admin/AdminProducts";
+import AdminUsers from "./pages/admin/AdminUsers";
 
 function Router() {
-  // make sure to consider if you need authentication for certain routes
   return (
     <Switch>
-      <Route path={"/"} component={Home} />
-      <Route path={"/404"} component={NotFound} />
-      {/* Final fallback route */}
+      {/* Public Routes */}
+      <Route path="/" component={Home} />
+      <Route path="/koleksiyonlar" component={Collections} />
+      <Route path="/koleksiyon/:slug" component={CollectionDetail} />
+      <Route path="/urun/:slug" component={ProductDetail} />
+      <Route path="/asistan" component={Assistant} />
+      <Route path="/hakkimizda" component={About} />
+      
+      {/* Protected Routes */}
+      <Route path="/siparis" component={Checkout} />
+      <Route path="/siparislerim" component={Orders} />
+      <Route path="/siparis/:orderNumber" component={OrderDetail} />
+      
+      {/* Admin Routes */}
+      <Route path="/admin" component={AdminDashboard} />
+      <Route path="/admin/siparisler" component={AdminOrders} />
+      <Route path="/admin/urunler" component={AdminProducts} />
+      <Route path="/admin/kullanicilar" component={AdminUsers} />
+      
+      {/* Fallback */}
+      <Route path="/404" component={NotFound} />
       <Route component={NotFound} />
     </Switch>
   );
 }
 
-// NOTE: About Theme
-// - First choose a default theme according to your design style (dark or light bg), than change color palette in index.css
-//   to keep consistent foreground/background color across components
-// - If you want to make theme switchable, pass `switchable` ThemeProvider and use `useTheme` hook
-
 function App() {
   return (
     <ErrorBoundary>
-      <ThemeProvider
-        defaultTheme="light"
-        // switchable
-      >
+      <ThemeProvider defaultTheme="light">
         <TooltipProvider>
           <Toaster />
           <Router />
